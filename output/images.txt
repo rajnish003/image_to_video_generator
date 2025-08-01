@@ -1,0 +1,11 @@
+file 'D:/project/videogenerate/server/output/frame1.jpg'
+duration 2
+file 'D:/project/videogenerate/server/output/frame2.jpg'
+duration 2
+file 'D:/project/videogenerate/server/output/frame3.jpg'
+duration 2
+file 'D:/project/videogenerate/server/output/frame4.jpg'
+duration 2
+file 'D:/project/videogenerate/server/output/frame5.jpg'
+duration 2
+file 'D:/project/videogenerate/server/output/frame5.jpg'
