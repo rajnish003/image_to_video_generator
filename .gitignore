@@ -1,0 +1,30 @@
+# Node modules
+node_modules/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+
+# Environment variables
+.env
+
+# Build outputs
+dist/
+build/
+
+# Uploaded files and temp outputs
+uploads/
+processed/
+temp/
+videos/
+output/
+
+# OS-specific
+.DS_Store
+Thumbs.db
+
+# IDEs/editors
+.vscode/
+.idea/
