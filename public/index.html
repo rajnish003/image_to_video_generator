@@ -3,70 +3,500 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Generate Video</title>
+  <title>Video Generator Dashboard</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
   <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      font-family: sans-serif;
-      padding: 2rem;
-      background: #f7f7f7;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: #333;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .header {
       text-align: center;
+      margin-bottom: 40px;
+      color: white;
     }
-    form {
-      padding: 2rem;
+    .header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    .dashboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+    }
+    .upload-section, .gallery-section {
       background: white;
-      display: inline-block;
-      border-radius: 8px;
-      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
     }
-    video {
+    .section-title {
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .upload-area {
+      border: 3px dashed #667eea;
+      border-radius: 15px;
+      padding: 40px;
+      text-align: center;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      position: relative;
+    }
+    .upload-area:hover {
+      border-color: #764ba2;
+      background: linear-gradient(135deg, #f8f9ff 0%, #f0f2ff 100%);
+    }
+    .upload-icon {
+      font-size: 3rem;
+      color: #667eea;
+      margin-bottom: 15px;
+    }
+    #fileInput {
+      position: absolute;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    .preview-container {
+      margin-top: 20px;
       display: none;
-      margin-top: 2rem;
+    }
+    .image-preview {
       max-width: 100%;
-      border-radius: 8px;
-      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+      max-height: 200px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    .generate-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      border-radius: 25px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 20px;
+      width: 100%;
+    }
+    .generate-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+    }
+    .generate-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .loading {
+      display: none;
+      text-align: center;
+      margin-top: 20px;
+    }
+    .spinner {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 10px;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+    .video-card {
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+    }
+    .video-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+    }
+    .video-thumbnail {
+      width: 100%;
+      height: 150px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 2rem;
+    }
+    .video-info {
+      padding: 15px;
+    }
+    .video-name {
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .video-date {
+      font-size: 0.8rem;
+      color: #666;
+    }
+    .video-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .action-btn {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.3s ease;
+    }
+    .play-btn { background: #667eea; color: white; }
+    .download-btn { background: #28a745; color: white; }
+    .action-btn:hover { transform: scale(1.05); }
+    .empty-gallery {
+      text-align: center;
+      color: #666;
+      padding: 40px;
+    }
+    .empty-gallery i {
+      font-size: 3rem;
+      color: #ddd;
+      margin-bottom: 15px;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.8);
+    }
+    .modal-content {
+      background-color: white;
+      margin: 5% auto;
+      padding: 20px;
+      border-radius: 15px;
+      width: 80%;
+      max-width: 800px;
+      position: relative;
+    }
+    .close {
+      color: #aaa;
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .close:hover { color: #000; }
+    .modal-video {
+      width: 100%;
+      border-radius: 10px;
+    }
+    .success-message {
+      background: #d4edda;
+      color: #155724;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 20px;
+      display: none;
+    }
+    .error-message {
+      background: #f8d7da;
+      color: #721c24;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 20px;
+      display: none;
+    }
+    @media (max-width: 768px) {
+      .dashboard { grid-template-columns: 1fr; }
+      .header h1 { font-size: 2rem; }
     }
   </style>
 </head>
 <body>
-  <h1>Upload Image → Generate Video</h1>
+  <div class="container">
+    <div class="header">
+      <h1><i class="fas fa-video"></i> Video Generator Dashboard</h1>
+      <p>Upload your image and create stunning videos with our AI-powered generator</p>
+    </div>
 
-  <form id="uploadForm">
-    <input type="file" name="image" accept="image/*" required />
-    <br/><br/>
-    <button type="submit">Generate</button>
-  </form>
+    <div class="dashboard">
+      <div class="upload-section">
+        <div class="section-title">
+          <i class="fas fa-upload"></i>
+          Upload Image
+        </div>
+        
+        <div class="upload-area" id="uploadArea">
+          <div class="upload-icon">
+            <i class="fas fa-cloud-upload-alt"></i>
+          </div>
+          <div>Drag & Drop your image here</div>
+          <div style="font-size: 0.9rem; color: #999; margin-top: 10px;">or click to browse files</div>
+          <input type="file" id="fileInput" accept="image/*" />
+        </div>
 
-  <video id="videoPreview" controls></video>
+        <div class="preview-container" id="previewContainer">
+          <img id="imagePreview" class="image-preview" />
+        </div>
+
+        <button class="generate-btn" id="generateBtn" disabled>
+          <i class="fas fa-magic"></i> Generate Video
+        </button>
+
+        <div class="loading" id="loading">
+          <div class="spinner"></div>
+          <div>Generating your video...</div>
+        </div>
+
+        <div class="success-message" id="successMessage"></div>
+        <div class="error-message" id="errorMessage"></div>
+      </div>
+
+      <div class="gallery-section">
+        <div class="section-title">
+          <i class="fas fa-film"></i>
+          Generated Videos
+        </div>
+        
+        <div class="gallery" id="videoGallery">
+          <div class="empty-gallery">
+            <i class="fas fa-video-slash"></i>
+            <div>No videos generated yet</div>
+            <div>Upload an image to create your first video!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Video Modal -->
+  <div class="modal" id="videoModal">
+    <div class="modal-content">
+      <span class="close" id="closeModal">&times;</span>
+      <video id="modalVideo" class="modal-video" controls></video>
+    </div>
+  </div>
 
   <script>
-    const form = document.getElementById('uploadForm');
-    const video = document.getElementById('videoPreview');
+    class VideoDashboard {
+      constructor() {
+        this.initializeElements();
+        this.bindEvents();
+        this.loadVideos();
+      }
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
+      initializeElements() {
+        this.uploadArea = document.getElementById('uploadArea');
+        this.fileInput = document.getElementById('fileInput');
+        this.previewContainer = document.getElementById('previewContainer');
+        this.imagePreview = document.getElementById('imagePreview');
+        this.generateBtn = document.getElementById('generateBtn');
+        this.loading = document.getElementById('loading');
+        this.successMessage = document.getElementById('successMessage');
+        this.errorMessage = document.getElementById('errorMessage');
+        this.videoGallery = document.getElementById('videoGallery');
+        this.videoModal = document.getElementById('videoModal');
+        this.modalVideo = document.getElementById('modalVideo');
+        this.closeModal = document.getElementById('closeModal');
+      }
 
-      const formData = new FormData(form);
-      video.style.display = 'none';
+      bindEvents() {
+        this.uploadArea.addEventListener('click', () => this.fileInput.click());
+        this.fileInput.addEventListener('change', (e) => this.handleFileSelect(e));
+        this.generateBtn.addEventListener('click', () => this.generateVideo());
+        this.closeModal.addEventListener('click', () => this.closeVideoModal());
 
-      try {
-        const res = await fetch('http://localhost:3000/upload', {
-          method: 'POST',
-          body: formData
+        // Drag and drop
+        this.uploadArea.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          this.uploadArea.style.borderColor = '#764ba2';
+          this.uploadArea.style.background = 'linear-gradient(135deg, #e8f0ff 0%, #d4e4ff 100%)';
         });
 
-        const data = await res.json();
+        this.uploadArea.addEventListener('dragleave', () => {
+          this.uploadArea.style.borderColor = '#667eea';
+          this.uploadArea.style.background = 'white';
+        });
 
-        if (data.path) {
-          video.src = `http://localhost:3000/${data.path}`;
-          video.style.display = 'block';
-        } else {
-          alert("Video generation failed.");
-        }
-      } catch (err) {
-        console.error(err);
-        alert("Something went wrong.");
+        this.uploadArea.addEventListener('drop', (e) => {
+          e.preventDefault();
+          this.uploadArea.style.borderColor = '#667eea';
+          this.uploadArea.style.background = 'white';
+          const files = e.dataTransfer.files;
+          if (files.length > 0) {
+            this.fileInput.files = files;
+            this.handleFileSelect({ target: this.fileInput });
+          }
+        });
+
+        this.videoModal.addEventListener('click', (e) => {
+          if (e.target === this.videoModal) this.closeVideoModal();
+        });
       }
-    });
+
+      handleFileSelect(event) {
+        const file = event.target.files[0];
+        if (file && file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            this.imagePreview.src = e.target.result;
+            this.previewContainer.style.display = 'block';
+            this.generateBtn.disabled = false;
+          };
+          reader.readAsDataURL(file);
+        }
+      }
+
+      async generateVideo() {
+        if (!this.fileInput.files[0]) return;
+
+        this.showLoading(true);
+        this.hideMessages();
+
+        const formData = new FormData();
+        formData.append('image', this.fileInput.files[0]);
+
+        try {
+          const response = await fetch('/api/upload', {
+            method: 'POST',
+            body: formData
+          });
+
+          const data = await response.json();
+
+          if (data.success) {
+            this.showSuccess('Video generated successfully!');
+            this.loadVideos();
+            this.resetForm();
+          } else {
+            this.showError(data.error || 'Failed to generate video');
+          }
+        } catch (error) {
+          console.error('Error:', error);
+          this.showError('Something went wrong. Please try again.');
+        } finally {
+          this.showLoading(false);
+        }
+      }
+
+      async loadVideos() {
+        try {
+          const response = await fetch('/api/videos');
+          const data = await response.json();
+          this.renderVideos(data.videos);
+        } catch (error) {
+          console.error('Error loading videos:', error);
+        }
+      }
+
+      renderVideos(videos) {
+        if (videos.length === 0) {
+          this.videoGallery.innerHTML = `
+            <div class="empty-gallery">
+              <i class="fas fa-video-slash"></i>
+              <div>No videos generated yet</div>
+              <div>Upload an image to create your first video!</div>
+            </div>
+          `;
+          return;
+        }
+
+        this.videoGallery.innerHTML = videos.map(video => `
+          <div class="video-card">
+            <div class="video-thumbnail">
+              <i class="fas fa-play"></i>
+            </div>
+            <div class="video-info">
+              <div class="video-name">${video.name}</div>
+              <div class="video-date">${new Date(video.createdAt).toLocaleDateString()}</div>
+              <div class="video-actions">
+                <button class="action-btn play-btn" onclick="dashboard.playVideo('${video.path}')">
+                  <i class="fas fa-play"></i> Play
+                </button>
+                <button class="action-btn download-btn" onclick="dashboard.downloadVideo('${video.path}')">
+                  <i class="fas fa-download"></i> Download
+                </button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      playVideo(videoPath) {
+        this.modalVideo.src = videoPath;
+        this.videoModal.style.display = 'block';
+      }
+
+      closeVideoModal() {
+        this.videoModal.style.display = 'none';
+        this.modalVideo.src = '';
+      }
+
+      downloadVideo(videoPath) {
+        const link = document.createElement('a');
+        link.href = videoPath;
+        link.download = videoPath.split('/').pop();
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
+      showLoading(show) {
+        this.loading.style.display = show ? 'block' : 'none';
+        this.generateBtn.disabled = show;
+      }
+
+      showSuccess(message) {
+        this.successMessage.textContent = message;
+        this.successMessage.style.display = 'block';
+        setTimeout(() => this.hideMessages(), 5000);
+      }
+
+      showError(message) {
+        this.errorMessage.textContent = message;
+        this.errorMessage.style.display = 'block';
+        setTimeout(() => this.hideMessages(), 5000);
+      }
+
+      hideMessages() {
+        this.successMessage.style.display = 'none';
+        this.errorMessage.style.display = 'none';
+      }
+
+      resetForm() {
+        this.fileInput.value = '';
+        this.previewContainer.style.display = 'none';
+        this.generateBtn.disabled = true;
+      }
+    }
+
+    const dashboard = new VideoDashboard();
   </script>
 </body>
-</html>
+</html> 

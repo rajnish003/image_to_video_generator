@@ -1,2 +1,0 @@
-file 'D:/project/videogenerate/server/output/final-video.mp4'
-file 'D:/project/videogenerate/server/assets/closing_1.mp4'
